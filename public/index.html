@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ray · Baca Komik Gratis Bahasa Indonesia</title>
+<meta name="description" content="Ray: baca komik gratis berbahasa Indonesia dengan lisensi terbuka. Pembaca scroll vertikal yang cepat, pencarian judul, dan riwayat baca.">
+<meta name="theme-color" content="#0d0e12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d0e12'/%3E%3Cpath d='M6 26 L20 6 L22 8 L10 26Z' fill='%23ff6a3d'/%3E%3Cpath d='M12 26 L24 10 L26 12 L16 26Z' fill='%23ffb199'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="logo" href="#/" aria-label="Ray, beranda">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28 L21 4 L24 7 L9 28Z" fill="#ff6a3d"/><path d="M11 28 L25 10 L28 13 L17 28Z" fill="#ffb199"/></svg>
+      <span>Ray</span>
+    </a>
+    <nav class="menu" aria-label="Menu utama">
+      <a href="#/" data-nav="home">Beranda</a>
+      <a href="#/daftar" data-nav="daftar">Daftar Komik</a>
+      <a href="#/riwayat" data-nav="riwayat">Riwayat</a>
+    </nav>
+    <form class="search" id="sf" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Cari judul atau bab…" aria-label="Cari judul atau bab" aria-controls="sr" aria-expanded="false" enterkeyhint="search">
+      <div class="sr" id="sr" role="listbox" hidden></div>
+    </form>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"><div class="wrap boot"><div class="spin" aria-hidden="true"></div><p>Memuat Ray…</p></div></main>
+
+<footer class="foot" id="foot">
+  <div class="wrap">
+    <p><b>Ray</b> adalah situs baca komik gratis yang hanya memuat komik berlisensi terbuka.</p>
+    <p><a href="https://www.peppercarrot.com/id/" rel="noopener">Pepper&amp;Carrot</a> karya David Revoy, dilisensikan <a href="https://creativecommons.org/licenses/by/4.0/deed.id" rel="noopener">CC BY 4.0</a>. Terjemahan Bahasa Indonesia oleh para kontributor Pepper&amp;Carrot (nama penerjemah ada di tiap bab). Isi halaman komik tidak diubah, hanya formatnya dikonversi ke WebP; gambar mini dan sampul hanya dipotong dan diperkecil.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="app.js" defer></script>
+</body>
+</html>

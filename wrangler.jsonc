@@ -1,0 +1,9 @@
+// Ray: assets-only Cloudflare Worker. Every request is a free static-asset request.
+// Keep it that way: no "main" script for images, no "run_worker_first", no Workers caching.
+{
+  "name": "ray",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
