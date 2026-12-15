@@ -1,0 +1,30 @@
+{
+ "slides": [
+  {
+   "series": "pepper-carrot",
+   "tag": "Komik pilihan",
+   "banner": "images/banners/pepper-carrot.webp"
+  },
+  {
+   "series": "pepper-carrot",
+   "chapter": 38,
+   "tag": "Bab terbaru",
+   "banner": "images/banners/pepper-carrot-38.webp",
+   "text": "Bab terbaru yang sudah diterjemahkan ke Bahasa Indonesia. 10 halaman."
+  },
+  {
+   "series": "pepper-carrot",
+   "chapter": 35,
+   "tag": "Pilihan Ray",
+   "banner": "images/banners/pepper-carrot-35.webp",
+   "text": "Bab terpanjang kedua: 14 halaman penuh pemandangan langit dan laut."
+  },
+  {
+   "series": "pepper-carrot",
+   "chapter": 10,
+   "tag": "Bab santai",
+   "banner": "images/banners/pepper-carrot-10.webp",
+   "text": "Edisi spesial musim panas: matahari, pantai, dan kejutan besar dari laut."
+  }
+ ]
+}

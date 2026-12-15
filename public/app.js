@@ -13,7 +13,7 @@ const S = {
   set(k, v) { try { localStorage.setItem('ray:' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const app = $('#app'), q = $('#q'), sr = $('#sr'), toastEl = $('#toast');
-let LIB = null, IDX = [], clean = [];
+let LIB = null, FEAT = null, IDX = [], clean = [];
 const BY = {};
 const asset = (s, f) => f;                                    // library.json holds paths under images/
 const pageSrc = (s, c, f) => `images/chapters/${s.id}/${f}`;
@@ -145,12 +145,69 @@ function contRow() {
 }
 
 /* ---------- views ---------- */
+// main menu: featured slider, update cards per comic, all new chapters, sidebar with genres and the comic list
+const smallCover = s => (s.coverSet || [])[0]?.split(' ')[0] || s.cover;
+const allGenres = () => [...new Set(LIB.series.flatMap(s => s.genres))];
+function slider(slides) {
+  return `<section class="slider" aria-roledescription="carousel" aria-label="Sorotan">
+  <div class="slides" id="slides" tabindex="0">${slides.map((x, i) => {
+    const s = BY[x.series], c = x.chapter ? s.av.find(v => v.n === x.chapter) : null;
+    const go = c ? `#/baca/${s.id}/${c.n}` : `#/baca/${s.id}/${s.av[0].n}`;
+    return `<article class="slide" aria-roledescription="slide" aria-label="${i + 1} dari ${slides.length}">
+      <div class="bg" style="background-image:url('${esc(x.banner || s.banner)}')"></div>
+      <div class="wrap"><a class="scov" href="#/komik/${s.id}" tabindex="-1" aria-hidden="true">${coverImg(s, '', '160px')}</a>
+      <div class="stx"><span class="stag">${esc(x.tag || 'Pilihan')}</span><h2>${c ? `Bab ${c.n}: ${esc(c.title)}` : esc(s.title)}</h2>
+      <p class="sser">${c ? `${esc(s.title)} · ` : ''}${s.genres.slice(0, 3).map(esc).join(' · ')}</p>
+      <p class="stext">${esc(x.text || s.synopsis)}</p>
+      <div class="acts"><a class="btn pri" href="${go}">${c ? `Baca Bab ${c.n}` : 'Mulai baca'}</a><a class="btn" href="#/komik/${s.id}">Detail komik</a></div></div></div></article>`;
+  }).join('')}</div>
+  ${slides.length > 1 ? `<button class="snav prev" id="sprev" type="button" aria-label="Sorotan sebelumnya">‹</button><button class="snav next" id="snext" type="button" aria-label="Sorotan berikutnya">›</button>
+  <div class="dots" id="dots">${slides.map((_, i) => `<button type="button" aria-label="Sorotan ${i + 1}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>` : ''}</section>`;
+}
+function initSlider() {
+  const box = $('#slides'), dots = $$('#dots button'), n = box ? box.children.length : 0;
+  if (n < 2) return;
+  let i = 0, t = 0;
+  const go = k => { i = (k + n) % n; box.scrollTo({ left: box.clientWidth * i, behavior: 'smooth' }); };
+  const onS = () => { i = Math.round(box.scrollLeft / box.clientWidth); dots.forEach((d, j) => j === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')); };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const play = () => { clearInterval(t); if (!still) t = setInterval(() => { if (!document.hidden) go(i + 1); }, 6000); };
+  box.addEventListener('scroll', onS, { passive: true });
+  box.addEventListener('pointerdown', () => clearInterval(t));
+  box.addEventListener('mouseenter', () => clearInterval(t));
+  box.addEventListener('mouseleave', play);
+  box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(i + 1); play(); } if (e.key === 'ArrowLeft') { go(i - 1); play(); } });
+  $('#sprev').onclick = () => { go(i - 1); play(); };
+  $('#snext').onclick = () => { go(i + 1); play(); };
+  dots.forEach((d, j) => { d.onclick = () => { go(j); play(); }; });
+  play();
+  clean.push(() => clearInterval(t));
+}
+function upCard(s) {
+  const latest = s.av.slice(-3).reverse();
+  return `<article class="up"><a class="upc" href="#/komik/${s.id}" tabindex="-1" aria-hidden="true">${coverImg(s, '', '110px')}</a>
+  <div class="upb"><a class="upt" href="#/komik/${s.id}">${esc(s.title)}</a><span class="upm">${esc(s.type)} · ${esc(s.status)} · ${s.av.length} bab</span>
+  <div class="upl">${latest.map((c, i) => `<a href="#/baca/${s.id}/${c.n}"><b>Bab ${c.n}</b><span>${esc(c.title)}</span>${i === 0 ? '<i>Terbaru</i>' : ''}${isRead(s, c.n) ? '<em>Dibaca</em>' : ''}</a>`).join('')}</div></div></article>`;
+}
 function home() {
   setTitle('Ray · Baca Komik Gratis Bahasa Indonesia');
-  const s = LIB.series[0];
-  app.innerHTML = `${hero(s, true)}${contRow()}
-  <section class="sec wrap"><div class="sh"><h2>Bab terbaru</h2><a href="#/komik/${s.id}">Semua bab</a></div>
-  <div class="grid" id="feed"></div><p class="more" id="fmore"></p><div id="sent" style="height:1px"></div></section>`;
+  let slides = ((FEAT && FEAT.slides) || []).filter(x => BY[x.series] && (!x.chapter || BY[x.series].av.some(c => c.n === x.chapter)));
+  if (!slides.length) slides = LIB.series.map(s => ({ series: s.id, tag: 'Komik pilihan' }));
+  const ups = LIB.series.slice().sort((a, b) => b.av.length - a.av.length);
+  app.innerHTML = `${slider(slides)}${contRow()}
+  <div class="wrap homeg sec">
+    <div class="mainc">
+      <section><div class="sh"><h2>Update terbaru</h2><a href="#/daftar">Daftar komik</a></div><div class="ups">${ups.map(upCard).join('')}</div></section>
+      <section class="sec" style="padding-bottom:0"><div class="sh"><h2>Semua bab terbaru</h2></div>
+      <div class="grid" id="feed"></div><p class="more" id="fmore"></p><div id="sent" style="height:1px"></div></section>
+    </div>
+    <aside class="side">
+      <section class="box"><h3>Genre</h3><div class="gchips">${allGenres().map(g => `<a href="#/genre/${encodeURIComponent(g)}">${esc(g)}</a>`).join('')}</div></section>
+      <section class="box"><h3>Komik di Ray</h3>${LIB.series.map((s, i) => `<a class="rk" href="#/komik/${s.id}"><span class="rn">${i + 1}</span><img src="${smallCover(s)}" alt="" loading="lazy"><div><b>${esc(s.title)}</b><span>${s.av.length} bab · ${esc(s.genres.slice(0, 2).join(', '))}</span></div></a>`).join('')}</section>
+      <section class="box"><h3>Tentang Ray</h3><p>Ray hanya memuat komik yang lisensinya mengizinkan dibagikan ulang, lengkap dengan nama kreator dan penerjemahnya.</p><a class="btn" href="#/daftar" style="width:100%">Lihat semua komik</a></section>
+    </aside>
+  </div>`;
+  initSlider();
   const list = [];
   for (const x of LIB.series) for (const c of x.chapters) list.push({ s: x, c, key: x.id + ':' + c.n });
   list.sort((a, b) => b.c.n - a.c.n);
@@ -174,10 +231,13 @@ function feed(list) {
   clean.push(() => { io.disconnect(); removeEventListener('scroll', check); });
   step();
 }
-function list() {
-  setTitle('Daftar Komik · Ray');
-  app.innerHTML = `<section class="sec wrap"><div class="sh"><h2>Daftar komik</h2><span class="muted">${LIB.series.length} judul</span></div>
-  <div class="sl">${LIB.series.map(s => `<a class="sc" href="#/komik/${s.id}">${coverImg(s, '', '190px')}<b>${esc(s.title)}</b><span>${s.av.length} bab · ${esc(s.genres.slice(0, 2).join(', '))}</span></a>`).join('')}</div>
+function list(genre) {
+  setTitle(genre ? `Genre ${genre} · Ray` : 'Daftar Komik · Ray');
+  const ss = LIB.series.filter(s => !genre || s.genres.includes(genre));
+  app.innerHTML = `<section class="sec wrap"><div class="sh"><h2>${genre ? `Genre: ${esc(genre)}` : 'Daftar komik'}</h2><span class="muted">${ss.length} judul</span></div>
+  <div class="gchips" style="margin-bottom:22px"><a href="#/daftar"${genre ? '' : ' aria-current="page"'}>Semua</a>${allGenres().map(g => `<a href="#/genre/${encodeURIComponent(g)}"${g === genre ? ' aria-current="page"' : ''}>${esc(g)}</a>`).join('')}</div>
+  ${ss.length ? '' : '<p class="muted">Belum ada komik di genre ini.</p>'}
+  <div class="sl">${ss.map(s => `<a class="sc" href="#/komik/${s.id}">${coverImg(s, '', '190px')}<b>${esc(s.title)}</b><span>${s.av.length} bab · ${esc(s.genres.slice(0, 2).join(', '))}</span></a>`).join('')}</div>
   <p class="muted" style="margin-top:28px">Ray hanya memuat komik yang lisensinya mengizinkan dibagikan ulang. Judul lain akan ditambahkan bila tersedia.</p></section>`;
 }
 function series(s) {
@@ -330,11 +390,13 @@ function route() {
   try { h = decodeURIComponent(location.hash.slice(1)) || '/'; } catch (e) {}
   const p = h.split('/').filter(Boolean);
   const page = p[0] || 'home';
-  $$('[data-nav]').forEach(a => a.dataset.nav === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const navKey = page === 'genre' ? 'daftar' : page;
+  $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (page !== 'cari') q.value = '';
   if (page !== 'baca') scrollTo(0, 0);
   if (page === 'home') home();
   else if (page === 'daftar') list();
+  else if (page === 'genre') list(p.slice(1).join('/'));
   else if (page === 'riwayat') history();
   else if (page === 'cari') results(p.slice(1).join('/'));
   else if (page === 'komik' && BY[p[1]]) series(BY[p[1]]);
@@ -344,9 +406,13 @@ function route() {
 
 async function boot() {
   try {
-    const r = await fetch('data/library.json', { cache: 'no-cache' });
+    const [r, f] = await Promise.all([
+      fetch('data/library.json', { cache: 'no-cache' }),
+      fetch('data/featured.json', { cache: 'no-cache' }).catch(() => null)   // slider picks; optional
+    ]);
     if (!r.ok) throw new Error(r.status);
     LIB = await r.json();
+    try { if (f && f.ok) FEAT = await f.json(); } catch (e) { FEAT = null; }
   } catch (e) {
     app.innerHTML = '<div class="wrap empty"><h2>Gagal memuat Ray</h2><p>Periksa koneksi internet lalu coba lagi.</p><button class="btn pri" type="button" id="rl">Coba lagi</button></div>';
     $('#rl').onclick = () => location.reload();

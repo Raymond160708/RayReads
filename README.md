@@ -10,9 +10,10 @@ It is a static site (`public/`) served by an assets-only Cloudflare Worker (`wra
 public/
   index.html, style.css, app.js     the site (hash routes: #/, #/komik/<id>, #/baca/<id>/<bab>, #/cari/<q>)
   _headers                          cache rules: images for a year, data for 5 minutes
-  data/library.json                 series, chapters, page sizes
+  data/library.json                 series, chapters, page sizes (made by tools/update_comics.py)
+  data/featured.json                home slider picks (edit by hand)
   images/covers/<slug>.webp         cover, plus -400w and -800w
-  images/banners/<slug>.webp        wide banner for the home and series pages
+  images/banners/<slug>[-<bab>].webp  wide banners for the slider and series pages
   images/chapters/<slug>/<bab>-<n>.webp      page n of chapter <bab>, in reading order
   images/chapters/<slug>/<bab>-thumb.webp    480x360 card image
 ```
@@ -31,6 +32,15 @@ python -m http.server 8787 --directory public
 ```
 
 Then open http://localhost:8787.
+
+## Updating the comics
+
+```
+pip install pillow
+python tools/update_comics.py --originals "<a folder outside the repo>"
+```
+
+It downloads any new Indonesian Pepper&Carrot pages, converts them to WebP and rewrites `data/library.json`. See `CLAUDE.md` for the full project notes.
 
 ## Comic credits and licence
 
