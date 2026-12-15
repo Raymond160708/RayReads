@@ -4,3 +4,8 @@ node_modules/
 .env
 *.log
 .claude/
+
+# local-only: original JPGs for tools/update_comics.py, old copies
+/originals/
+/ray/
+/index.html
